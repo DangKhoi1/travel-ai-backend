@@ -20,6 +20,7 @@ export interface RetrievedDoc {
   country: string;
   bestSeason: string;
   category: string;
+  imageUrl: string | null;
   similarity: number;
 }
 
@@ -111,7 +112,7 @@ export class RagService {
     const results: RetrievedDoc[] = await this.dataSource.query(
       `SELECT
         tp.id, tp.name, tp.description, tp.city, tp.country,
-        tp."bestSeason", tp.category,
+        tp."bestSeason", tp.category, tp."imageUrl",
         1 - (vd.embedding <=> $1::vector) AS similarity
        FROM vector_data vd
        JOIN travel_places tp ON tp.id = vd."placeId"
@@ -176,6 +177,7 @@ export class RagService {
     message: string,
     requestedSessionId?: string,
     topK = 3,
+    signal?: AbortSignal,
   ): AsyncGenerator<ChatStreamEvent> {
     const sessionId = requestedSessionId || randomUUID();
     const [docs, history] = await Promise.all([
@@ -188,25 +190,29 @@ export class RagService {
         (doc) => `${doc.name} (${doc.city || doc.country}): ${doc.description}`,
       )
       .join('\n');
-    const stream = await this.openai.chat.completions.create({
-      model: this.configService.get<string>('OPENAI_MODEL') ?? 'gpt-4o-mini',
-      stream: true,
-      temperature: 0.7,
-      max_tokens: 800,
-      messages: [
-        {
-          role: 'system',
-          content: `Bạn là trợ lý du lịch Việt Nam. Trả lời tự nhiên bằng tiếng Việt, chỉ dựa trên dữ liệu tham khảo; nếu thiếu hãy nói rõ.\nDữ liệu tham khảo:\n${context || 'Chưa có dữ liệu địa điểm phù hợp.'}`,
-        },
-        ...history.flatMap((entry) => [
-          { role: 'user' as const, content: entry.message },
-          { role: 'assistant' as const, content: entry.response },
-        ]),
-        { role: 'user', content: message },
-      ],
-    });
+    const stream = await this.openai.chat.completions.create(
+      {
+        model: this.configService.get<string>('OPENAI_MODEL') ?? 'gpt-4o-mini',
+        stream: true,
+        temperature: 0.7,
+        max_tokens: 800,
+        messages: [
+          {
+            role: 'system',
+            content: `Bạn là trợ lý du lịch Việt Nam. Trả lời tự nhiên bằng tiếng Việt, chỉ dựa trên dữ liệu tham khảo; nếu thiếu hãy nói rõ.\nDữ liệu tham khảo:\n${context || 'Chưa có dữ liệu địa điểm phù hợp.'}`,
+          },
+          ...history.flatMap((entry) => [
+            { role: 'user' as const, content: entry.message },
+            { role: 'assistant' as const, content: entry.response },
+          ]),
+          { role: 'user', content: message },
+        ],
+      },
+      { signal },
+    );
     let answer = '';
     for await (const part of stream) {
+      if (signal?.aborted) return;
       const content = part.choices[0]?.delta?.content;
       if (content) {
         answer += content;

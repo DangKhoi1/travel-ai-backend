@@ -46,6 +46,8 @@ export class RagController {
     @Request() req: { user: { userId: string } },
     @Res() response: Response,
   ) {
+    const abortController = new AbortController();
+    response.once('close', () => abortController.abort());
     response.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
     response.setHeader('Cache-Control', 'no-cache, no-transform');
     response.setHeader('X-Accel-Buffering', 'no');
@@ -55,14 +57,17 @@ export class RagController {
         dto.message,
         dto.sessionId,
         dto.topK,
+        abortController.signal,
       ))
         response.write(`${JSON.stringify(event)}\n`);
     } catch (error: unknown) {
-      response.write(
-        `${JSON.stringify({ type: 'error', message: error instanceof Error ? error.message : 'Streaming failed' })}\n`,
-      );
+      if (!abortController.signal.aborted && !response.destroyed) {
+        response.write(
+          `${JSON.stringify({ type: 'error', message: error instanceof Error ? error.message : 'Streaming failed' })}\n`,
+        );
+      }
     } finally {
-      response.end();
+      if (!response.destroyed) response.end();
     }
   }
 

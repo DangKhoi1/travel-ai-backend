@@ -13,7 +13,6 @@ export const TRAVEL_PLACES_SEED = [
     ticketPrice: 'Từ 200.000 VNĐ',
     category: 'Biển đảo',
     bestSeason: 'Mùa hè, Mùa thu',
-    imageUrl: 'https://example.com/halong.jpg',
   },
   {
     name: 'Phố cổ Hội An',
@@ -25,9 +24,7 @@ export const TRAVEL_PLACES_SEED = [
     ticketPrice: '120.000 VNĐ',
     category: 'Văn hóa - Lịch sử',
     bestSeason: 'Mùa xuân, Mùa hè',
-    imageUrl: 'https://example.com/hoian.jpg',
   },
-  // TODO: Bạn có thể thêm tiếp các địa điểm khác vào đây
 ];
 
 export async function seedTravelPlaces(dataSource: DataSource): Promise<void> {
