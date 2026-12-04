@@ -3,6 +3,8 @@ import {
   IsNotEmpty,
   IsOptional,
   IsNumber,
+  IsUUID,
+  MaxLength,
   Min,
   Max,
 } from 'class-validator';
@@ -10,6 +12,7 @@ import {
 export class ChatDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(2000)
   message: string;
 
   @IsNumber()
@@ -18,7 +21,7 @@ export class ChatDto {
   @Max(10)
   topK?: number = 3; // Số documents retrieve, default 3
 
-  @IsString()
+  @IsUUID()
   @IsOptional()
   sessionId?: string;
 }

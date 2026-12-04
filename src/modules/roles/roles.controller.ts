@@ -6,6 +6,7 @@ import {
   UseGuards,
   Put,
   Param,
+  ParseIntPipe,
   Delete,
 } from '@nestjs/common';
 import { RolesService } from './roles.service';
@@ -13,6 +14,7 @@ import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { Permission } from '../../common/decorators/permission.decorator';
 import { CreateRoleDto } from '../roles/dto/create-role.dto';
 import { UpdateRoleDto } from '../roles/dto/update-role.dto';
+import { AssignPermissionsDto } from './dto/assign-permissions.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../guards/roles.guard';
 import { ROLE_NAMES } from '../../common/constants/role.constant';
@@ -37,14 +39,14 @@ export class RolesController {
 
   @Get('get-role/:id')
   @Permission('Get Role')
-  async getRoleById(@Param('id') id: number) {
+  async getRoleById(@Param('id', ParseIntPipe) id: number) {
     return this.rolesService.getRoleById(id);
   }
 
   @Put('update-role/:id')
   @Permission('Update Role')
   async updateRole(
-    @Param('id') id: number,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateRoleDto: UpdateRoleDto,
   ) {
     return this.rolesService.updateRole(id, updateRoleDto);
@@ -52,22 +54,22 @@ export class RolesController {
 
   @Delete('delete-role/:id')
   @Permission('Delete Role')
-  async deleteRole(@Param('id') id: number) {
+  async deleteRole(@Param('id', ParseIntPipe) id: number) {
     return this.rolesService.deleteRole(id);
   }
 
   @Post(':id/assign-permissions')
   @Permission('Assign Permissions')
   async assignPermissions(
-    @Param('id') id: number,
-    @Body('permissionIds') permissionIds: number[],
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AssignPermissionsDto,
   ) {
-    return this.rolesService.assignPermissions(id, permissionIds);
+    return this.rolesService.assignPermissions(id, dto.permissionIds);
   }
 
   @Get(':id/permissions')
   @Permission('Get Role Permissions')
-  async getRolePermissions(@Param('id') id: number) {
+  async getRolePermissions(@Param('id', ParseIntPipe) id: number) {
     return this.rolesService.getRolePermissions(id);
   }
 }

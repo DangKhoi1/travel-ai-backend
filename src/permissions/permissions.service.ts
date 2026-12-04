@@ -16,6 +16,7 @@ import { RolePermission } from './entities/role-permission.entity';
 import { Role } from '../modules/roles/entities/role.entity';
 import { PERMISSION_KEY } from '../common/decorators/permission.decorator';
 import { ROLE_NAMES } from '../common/constants/role.constant';
+import { CacheService } from '../common/cache/cache.service';
 
 @Injectable()
 export class PermissionsService implements OnModuleInit {
@@ -30,6 +31,7 @@ export class PermissionsService implements OnModuleInit {
     private readonly rolePermissionRepo: Repository<RolePermission>,
     @InjectRepository(Role)
     private readonly roleRepo: Repository<Role>,
+    private readonly cacheService: CacheService,
   ) {}
 
   async onModuleInit() {
@@ -111,6 +113,27 @@ export class PermissionsService implements OnModuleInit {
         }
       }
     }
+  }
+
+  async roleHasPermission(
+    roleName: string,
+    permissionName: string,
+  ): Promise<boolean> {
+    const cacheKey = `perm:${roleName}`;
+    let permissionNames = await this.cacheService.get<string[]>(cacheKey);
+    if (!permissionNames) {
+      const role = await this.roleRepo.findOneBy({ roleName });
+      if (!role) return false;
+      const rolePerms = await this.rolePermissionRepo.find({
+        where: { roleId: role.roleId },
+        relations: ['permission'],
+      });
+      permissionNames = rolePerms
+        .map((rp) => rp.permission?.permissionName)
+        .filter((name): name is string => Boolean(name));
+      await this.cacheService.set(cacheKey, permissionNames, 300);
+    }
+    return permissionNames.includes(permissionName);
   }
 
   async create(createPermissionDto: CreatePermissionDto) {

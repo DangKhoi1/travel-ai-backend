@@ -64,6 +64,44 @@ export class CacheService implements OnModuleDestroy {
       this.memory.delete(this.memory.keys().next().value as string);
   }
 
+  async del(key: string) {
+    try {
+      if (this.redis?.status === 'ready') {
+        await this.redis.del(key);
+      }
+    } catch {
+      /* ignore redis error */
+    }
+    this.memory.delete(key);
+  }
+
+  async incr(key: string, ttlSeconds: number): Promise<number> {
+    try {
+      if (this.redis?.status === 'ready') {
+        const count = await this.redis.incr(key);
+        if (count === 1) await this.redis.expire(key, ttlSeconds);
+        return count;
+      }
+    } catch {
+      /* use memory fallback */
+    }
+    const existing = this.memory.get(key);
+    const now = Date.now();
+    if (!existing || existing.expiresAt < now) {
+      this.memory.set(key, {
+        value: '1',
+        expiresAt: now + ttlSeconds * 1000,
+      });
+      return 1;
+    }
+    const next = (Number(existing.value) || 0) + 1;
+    this.memory.set(key, {
+      value: String(next),
+      expiresAt: existing.expiresAt,
+    });
+    return next;
+  }
+
   async onModuleDestroy() {
     if (this.redis) await this.redis.quit().catch(() => undefined);
   }

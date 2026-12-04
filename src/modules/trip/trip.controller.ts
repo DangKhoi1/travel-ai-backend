@@ -4,12 +4,14 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Request,
   UseGuards,
 } from '@nestjs/common';
 import { Permission } from '../../common/decorators/permission.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { AddTripPlaceDto } from './dto/add-trip-place.dto';
 import { CreateTripDto } from './dto/create-trip.dto';
@@ -19,6 +21,7 @@ import { UpdateTripDto } from './dto/update-trip.dto';
 import { TripService } from './trip.service';
 import { GenerateTripDto } from './dto/generate-trip.dto';
 import { OptimizeTripDayDto } from './dto/optimize-trip-day.dto';
+import { ShareTripDto } from './dto/share-trip.dto';
 
 type AuthenticatedRequest = { user: { userId: string } };
 
@@ -47,14 +50,17 @@ export class TripController {
 
   @Get(':id')
   @Permission('Get Trip')
-  findOne(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.tripService.findOne(id, req.user.userId);
   }
 
   @Patch(':id')
   @Permission('Update Trip')
   update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Request() req: AuthenticatedRequest,
     @Body() dto: UpdateTripDto,
   ) {
@@ -63,14 +69,17 @@ export class TripController {
 
   @Delete(':id')
   @Permission('Delete Trip')
-  remove(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.tripService.remove(id, req.user.userId);
   }
 
   @Post(':id/places')
   @Permission('Update Trip')
   addPlace(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Request() req: AuthenticatedRequest,
     @Body() dto: AddTripPlaceDto,
   ) {
@@ -80,8 +89,8 @@ export class TripController {
   @Delete(':id/places/:selectionId')
   @Permission('Update Trip')
   removePlace(
-    @Param('id') id: string,
-    @Param('selectionId') selectionId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('selectionId', ParseUUIDPipe) selectionId: string,
     @Request() req: AuthenticatedRequest,
   ) {
     return this.tripService.removePlace(id, selectionId, req.user.userId);
@@ -90,7 +99,7 @@ export class TripController {
   @Patch(':id/places/reorder')
   @Permission('Update Trip')
   reorder(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Request() req: AuthenticatedRequest,
     @Body() dto: ReorderTripPlacesDto,
   ) {
@@ -100,7 +109,7 @@ export class TripController {
   @Post(':id/places/optimize')
   @Permission('Update Trip')
   optimize(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Request() req: AuthenticatedRequest,
     @Body() dto: OptimizeTripDayDto,
   ) {
@@ -110,7 +119,7 @@ export class TripController {
   @Patch(':id/expenses')
   @Permission('Update Trip')
   updateExpense(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Request() req: AuthenticatedRequest,
     @Body() dto: UpdateExpenseDto,
   ) {
@@ -120,15 +129,16 @@ export class TripController {
   @Patch(':id/share')
   @Permission('Update Trip')
   share(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Request() req: AuthenticatedRequest,
-    @Body() dto: { enabled: boolean },
+    @Body() dto: ShareTripDto,
   ) {
     return this.tripService.share(id, req.user.userId, dto.enabled !== false);
   }
 }
 
 @Controller('shared-trips')
+@Public()
 export class PublicTripController {
   constructor(private readonly tripService: TripService) {}
 

@@ -1,9 +1,10 @@
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'path';
+import { validateEnv } from './env.validation';
 
 export const ConfigTypeOrm = TypeOrmModule.forRootAsync({
-  imports: [ConfigModule.forRoot({ isGlobal: true })],
+  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv })],
   useFactory: (configService: ConfigService) => ({
     type: 'postgres',
     host: configService.get<string>('DB_HOST'),

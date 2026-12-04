@@ -15,5 +15,6 @@ import { RolesModule } from '../modules/roles/roles.module';
   ],
   controllers: [PermissionsController],
   providers: [PermissionsService],
+  exports: [PermissionsService],
 })
 export class PermissionsModule {}

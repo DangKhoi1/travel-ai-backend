@@ -3,7 +3,9 @@ import {
   Post,
   Body,
   Param,
+  ParseUUIDPipe,
   Get,
+  Logger,
   Query,
   Request,
   Res,
@@ -23,6 +25,8 @@ import { ROLE_NAMES } from '../../common/constants/role.constant';
 @Controller('rag')
 @UseGuards(JwtAuthGuard)
 export class RagController {
+  private readonly logger = new Logger(RagController.name);
+
   constructor(private readonly ragService: RagService) {}
 
   @Post('chat')
@@ -61,9 +65,12 @@ export class RagController {
       ))
         response.write(`${JSON.stringify(event)}\n`);
     } catch (error: unknown) {
+      this.logger.error(
+        `Stream chat failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
       if (!abortController.signal.aborted && !response.destroyed) {
         response.write(
-          `${JSON.stringify({ type: 'error', message: error instanceof Error ? error.message : 'Streaming failed' })}\n`,
+          `${JSON.stringify({ type: 'error', message: 'Trợ lý tạm thời không phản hồi. Vui lòng thử lại.' })}\n`,
         );
       }
     } finally {
@@ -89,7 +96,7 @@ export class RagController {
   @Post('reindex/:id')
   @UseGuards(RolesGuard)
   @Roles(ROLE_NAMES.ADMIN)
-  async reindex(@Param('id') id: string) {
+  async reindex(@Param('id', ParseUUIDPipe) id: string) {
     return this.ragService.reindexPlace(id);
   }
 }

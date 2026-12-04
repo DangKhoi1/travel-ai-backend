@@ -1,4 +1,6 @@
 import {
+  HttpException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -10,10 +12,15 @@ import { JwtService } from '@nestjs/jwt';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { ROLE_NAMES } from '../../common/constants/role.constant';
+import { CacheService } from '../../common/cache/cache.service';
+import { getJwtRefreshSecret } from '../../config/env.validation';
 import { Role } from '../roles/entities/role.entity';
 import { User } from '../user/entities/user.entity';
 import { LoginAuthDto } from './dto/login.dto';
 import { CreateAuthDto } from './dto/register.dto';
+
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_LOCK_SECONDS = 15 * 60;
 
 interface RefreshPayload {
   sub: string;
@@ -29,6 +36,7 @@ export class AuthService {
     @InjectRepository(Role) private readonly roleRepo: Repository<Role>,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly cacheService: CacheService,
   ) {}
 
   async createUser(dto: CreateAuthDto) {
@@ -61,6 +69,19 @@ export class AuthService {
   }
 
   async loginUser(dto: LoginAuthDto) {
+    const failKey = `login:fail:${dto.username.toLowerCase()}`;
+    const currentAttempts = (await this.cacheService.get<number>(failKey)) ?? 0;
+    if (currentAttempts >= LOGIN_MAX_ATTEMPTS) {
+      throw new HttpException(
+        {
+          EC: 1,
+          EM: 'Tài khoản tạm khóa 15 phút do đăng nhập sai nhiều lần',
+          data: null,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
     const user = await this.userRepo.findOne({
       where: { username: dto.username },
       relations: ['role'],
@@ -69,12 +90,16 @@ export class AuthService {
       !user ||
       !(await bcrypt.compare(dto.password, user.password)) ||
       !user.isActive
-    )
+    ) {
+      await this.cacheService.incr(failKey, LOGIN_LOCK_SECONDS);
       return {
         EC: 1,
         EM: 'Tên đăng nhập hoặc mật khẩu không đúng',
         data: null,
       };
+    }
+
+    await this.cacheService.del(failKey);
     return {
       EC: 0,
       EM: 'User logged in successfully',
@@ -150,9 +175,6 @@ export class AuthService {
   }
 
   private get refreshSecret() {
-    return (
-      this.configService.get<string>('JWT_REFRESH_SECRET') ||
-      `${this.configService.get<string>('JWT_SECRET') || 'default-secret'}-refresh`
-    );
+    return getJwtRefreshSecret(this.configService);
   }
 }

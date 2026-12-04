@@ -8,7 +8,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request as ExpressRequest, Response } from 'express';
+import { Throttle } from '@nestjs/throttler';
 import { Permission } from '../../common/decorators/permission.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { AuthService } from './auth.service';
 import { LoginAuthDto } from './dto/login.dto';
@@ -21,12 +23,16 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Permission('Register a user')
   register(@Body() dto: CreateAuthDto) {
     return this.authService.createUser(dto);
   }
 
   @Post('login')
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Permission('Login user')
   async login(
     @Body() dto: LoginAuthDto,
@@ -45,6 +51,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Public()
   async refresh(
     @Request() request: ExpressRequest,
     @Res({ passthrough: true }) response: Response,

@@ -18,6 +18,8 @@ import { FavoriteModule } from './modules/favorite/favorite.module';
 import { CacheModule } from './common/cache/cache.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { PermissionsGuard } from './guards/permissions.guard';
 
 @Module({
   imports: [
@@ -43,6 +45,8 @@ import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
     { provide: APP_FILTER, useClass: SentryGlobalFilter },
     AppService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
 })
 export class AppModule {}

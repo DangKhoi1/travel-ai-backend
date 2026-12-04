@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -50,13 +51,13 @@ export class TravelplaceController {
 
   @Public()
   @Get('find-by-id/:id')
-  findOneLegacy(@Param('id') id: string) {
+  findOneLegacy(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.findOne(id);
   }
 
   @Public()
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.findOne(id);
   }
 
@@ -80,7 +81,10 @@ export class TravelplaceController {
   @UseGuards(RolesGuard)
   @Roles(ROLE_NAMES.ADMIN)
   @Permission('Update Travelplace')
-  update(@Param('id') id: string, @Body() dto: UpdateTravelplaceDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateTravelplaceDto,
+  ) {
     return this.service.update(id, dto);
   }
 
@@ -88,7 +92,7 @@ export class TravelplaceController {
   @UseGuards(RolesGuard)
   @Roles(ROLE_NAMES.ADMIN)
   @Permission('Delete Travelplace')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.remove(id);
   }
 }

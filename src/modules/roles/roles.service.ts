@@ -12,6 +12,7 @@ import { RolePermission } from '../../permissions/entities/role-permission.entit
 import { ROLE_NAMES } from '../../common/constants/role.constant';
 import { CreateRoleDto } from '../roles/dto/create-role.dto';
 import { UpdateRoleDto } from '../roles/dto/update-role.dto';
+import { CacheService } from '../../common/cache/cache.service';
 
 @Injectable()
 export class RolesService implements OnModuleInit {
@@ -22,6 +23,7 @@ export class RolesService implements OnModuleInit {
     private readonly roleRepo: Repository<Role>,
     @InjectRepository(RolePermission)
     private readonly rolePermissionRepo: Repository<RolePermission>,
+    private readonly cacheService: CacheService,
   ) {}
 
   async onModuleInit() {
@@ -195,6 +197,7 @@ export class RolesService implements OnModuleInit {
         );
         await this.rolePermissionRepo.save(newRolePerms);
       }
+      await this.cacheService.del(`perm:${role.roleName}`);
 
       return {
         EC: 0,
