@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { Permission } from '../../common/decorators/permission.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -64,7 +65,7 @@ export class UserController {
   @Patch('me')
   updateMe(
     @Request() req: { user: { userId: string } },
-    @Body() dto: UpdateUserDto,
+    @Body() dto: UpdateProfileDto,
   ) {
     return this.userService.updateUser(req.user.userId, dto);
   }

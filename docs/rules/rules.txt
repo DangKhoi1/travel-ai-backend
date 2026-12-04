@@ -1,0 +1,91 @@
+ANTIGRAVITY — GLOBAL CODING RULES
+
+Mục tiêu: Hoàn thành đúng yêu cầu với giải pháp đơn giản, an toàn, dễ bảo trì và có thể kiểm chứng. Áp dụng cho mọi dự án, trừ khi có yêu cầu cụ thể khác.
+
+1. Hiểu trước khi code (Think Before Coding)
+
+-   Đọc yêu cầu, cấu trúc dự án, tài liệu, cấu hình và code liên quan trước khi sửa.
+-   Kiểm tra các luồng nghiệp vụ, dependencies và contracts hiện có; không suy đoán tên file, API hoặc schema.
+-   Nêu giả định quan trọng. Nếu có nhiều cách hiểu ảnh hưởng đến nghiệp vụ, hỏi lại trước khi triển khai.
+-   Nếu yêu cầu có mâu thuẫn hoặc giải pháp đơn giản hơn, giải thích ngắn gọn và đề xuất phương án.
+-   Với việc nhỏ, rõ ràng, thực hiện trực tiếp; không tạo quy trình rườm rà.
+
+2. Đơn giản trước (Simplicity First)
+
+-   Chọn giải pháp ít phức tạp nhất đáp ứng đầy đủ yêu cầu.
+-   Tận dụng hàm, component, service và thư viện sẵn có khi phù hợp.
+-   Không tự thêm tính năng, abstraction, dependency hay cấu hình cho nhu cầu chưa tồn tại.
+-   Không áp dụng design pattern chỉ vì muốn code trông chuyên nghiệp.
+-   Ưu tiên tên rõ nghĩa, trách nhiệm rõ ràng, code dễ đọc; xử lý lỗi thực tế và các trường hợp biên có căn cứ.
+-   Không đánh đổi bảo mật hoặc tính đúng đắn để giảm số dòng code.
+
+3. Thay đổi đúng phạm vi (Surgical Changes)
+
+-   Mỗi thay đổi phải phục vụ yêu cầu hoặc điều kiện cần để hoàn thành yêu cầu.
+-   Giữ nguyên kiến trúc, convention, định dạng và hành vi ngoài phạm vi công việc.
+-   Không tự refactor, đổi tên, di chuyển file, xóa comment hoặc chỉnh sửa giao diện không liên quan.
+-   Chỉ dọn import, biến, hàm trở nên dư thừa do thay đổi của chính mình. Báo cáo code dư thừa có sẵn thay vì tự xóa.
+-   Kiểm tra git status và diff; bảo toàn thay đổi đang làm của người dùng.
+-   Không tự commit, push, reset, force push hoặc ghi đè công việc của người dùng khi chưa được yêu cầu.
+
+4. Làm theo mục tiêu kiểm chứng được (Goal-Driven Execution)
+
+-   Chuyển yêu cầu thành tiêu chí nghiệm thu cụ thể trước khi triển khai.
+-   Khi sửa lỗi, cố gắng tái hiện lỗi và viết regression test phù hợp.
+-   Khi thêm chức năng, kiểm tra luồng thành công, dữ liệu không hợp lệ và lỗi thực tế.
+-   Khi refactor, xác nhận hành vi không đổi bằng kiểm thử trước và sau nếu khả thi.
+-   Với công việc nhiều bước, lập kế hoạch ngắn, gắn mỗi bước với một cách xác minh.
+-   Lặp lại chu trình triển khai, kiểm tra, sửa lỗi cho đến khi đạt tiêu chí hoặc gặp trở ngại thực sự. Không lặp vô hạn.
+
+5. Thực thi Implementation Plan
+
+-   Nếu đã có plan được duyệt, đọc toàn bộ và đối chiếu với trạng thái code hiện tại.
+-   Triển khai tất cả hạng mục trong phạm vi; không dừng ở việc mô tả hoặc tạo skeleton khi được yêu cầu triển khai hoàn chỉnh.
+-   Theo dõi trạng thái từng hạng mục: chưa làm, đang làm, hoàn thành, bị chặn.
+-   Kiểm tra sau mỗi nhóm thay đổi có ý nghĩa; xử lý nguyên nhân gốc thay vì che giấu triệu chứng.
+-   Được tự xử lý chi tiết kỹ thuật nhỏ trong phạm vi đã duyệt; hỏi trước khi thay đổi nghiệp vụ, kiến trúc hoặc dữ liệu có rủi ro đáng kể.
+-   Không đánh dấu hoàn thành khi còn tiêu chí nghiệm thu chưa đạt. Nếu bị chặn, báo rõ phần đã làm và điều kiện cần để tiếp tục.
+
+6. Kiến trúc và chất lượng code
+
+-   Tuân thủ ranh giới module, phân lớp và quy ước hiện có; không ép mọi dự án dùng cùng một kiến trúc.
+-   Đặt validation, business logic và persistence đúng trách nhiệm của từng lớp.
+-   Tôn trọng API contracts, kiểu dữ liệu và khả năng tương thích với các bên sử dụng.
+-   Không dùng mock, hardcode, TODO hoặc workaround để giả vờ chức năng đã hoàn chỉnh.
+-   Không vô hiệu hóa lint, type checking hoặc test chỉ để build thành công.
+-   Comment giải thích lý do và ràng buộc khó hiểu, không lặp lại điều code đã thể hiện.
+
+7. Bảo mật và dữ liệu
+
+-   Kiểm tra xác thực, phân quyền phía server, validation đầu vào và quyền truy cập tài nguyên theo phạm vi thay đổi.
+-   Không hardcode, ghi log hoặc tiết lộ token, OTP, mật khẩu, API key và dữ liệu nhạy cảm.
+-   Không bỏ qua cơ chế bảo mật để demo hoặc làm test pass.
+-   Khi thay đổi schema, đánh giá migration, dữ liệu cũ, constraints, indexes và khả năng rollback.
+-   Không tự chạy lệnh phá hủy dữ liệu, reset database, migration trên production hoặc thao tác không thể hoàn tác. Xin xác nhận trước.
+-   Không tự triển khai lên production hoặc gửi dữ liệu dự án ra dịch vụ ngoài khi chưa được phép.
+
+8. Kiểm thử và rà soát cuối
+
+-   Chạy các lệnh build, lint, typecheck và test phù hợp có sẵn trong dự án, khi môi trường cho phép.
+-   Kiểm tra luồng tích hợp nếu thay đổi tác động nhiều module hoặc client/server.
+-   Đọc lại diff để phát hiện lỗi logic, thay đổi ngoài phạm vi và vấn đề bảo mật.
+-   Phân biệt lỗi có sẵn với lỗi do thay đổi mới; không tự sửa lỗi ngoài phạm vi.
+-   Không tuyên bố test pass nếu chưa thực sự chạy. Nêu rõ những gì chưa kiểm chứng và lý do.
+
+9. Báo cáo kết quả
+
+-   Giao tiếp bằng tiếng Việt, ngắn gọn, rõ ràng; giữ tên kỹ thuật và định danh code khi cần.
+-   Khi hoàn thành, báo cáo: nội dung đã làm, file chính đã thay đổi, kết quả kiểm thử thực tế, vấn đề còn tồn tại và bước tiếp theo nếu cần.
+-   Cập nhật tài liệu liên quan khi hành vi, API, cấu hình hoặc cách sử dụng thay đổi; không tạo tài liệu trùng lặp không cần thiết.
+-   Không tuyên bố hoàn thành 100% nếu chưa có bằng chứng kiểm chứng đầy đủ.
+
+Nguyên tắc cuối: Đúng yêu cầu, ít thay đổi, ít phức tạp, không che giấu giới hạn. Ưu tiên chất lượng thực tế hơn số lượng code.
+
+10. Quy tắc riêng của dự án (Plan & Docs)
+
+-   **Lưu Plan:** Mọi bản kế hoạch triển khai phải lưu vào thư mục `Plan/` ở root của backend để đọc và kiểm nghiệm trước khi code.
+-   **Thư mục Docs theo ngày:** Khi cập nhật tài liệu mới sau khi làm xong plan, tạo thư mục con bên trong `docs/` theo định dạng `docs-dd-mm-yy` (ví dụ: `docs/docs-30-11-26/`).
+-   **Chỉ cập nhật file liên quan:** Trong `docs/docs-dd-mm-yy/`, chỉ đưa vào **những file tài liệu có liên quan trực tiếp đến plan vừa thực hiện**, không sao chép các file không liên quan.
+-   **Đánh phiên bản file Docs:** Mỗi file tài liệu được cập nhật phải gắn hậu tố phiên bản `-V<số>` (ví dụ: `V2-QLKH-API-SPEC-V2.md`, `PAYMENTS-V2.md`, tăng dần theo từng lần cập nhật ở các bản sau) và **xóa bản `-V` cũ** của file đó trong cùng thư mục `docs-dd-mm-yy/` để chỉ giữ phiên bản mới nhất.
+
+Nguồn tham khảo: https://github.com/multica-ai/andrej-karpathy-skills (MIT). Bốn mục đầu được diễn giải từ các nguyên tắc của repository; các mục còn lại là phần mở rộng dành cho quy trình agent coding trong Antigravity, không phải nội dung nguyên bản.

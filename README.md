@@ -14,6 +14,10 @@ REST API NestJS 11 cho nền tảng lập lịch du lịch: PostgreSQL/pgvector,
 
 ## Chạy local
 
+Trước khi chạy API, mở Docker Desktop rồi chạy `npm run infra:up` và `npm run db:check`.
+Compose dùng PostgreSQL 15 để tương thích volume hiện có của dự án; không đổi major version trên cùng volume. Nếu nâng cấp, cần backup và migrate dữ liệu trước.
+Redis của dự án dùng cổng host `6380` để tránh xung đột với Redis của ứng dụng khác; đặt `REDIS_URL=redis://localhost:6380` khi chạy API ngoài Docker.
+
 Yêu cầu Node.js 22+, PostgreSQL có extension pgvector và Redis (Redis không bắt buộc vì có memory fallback).
 
 ```bash
@@ -54,9 +58,31 @@ Từ thư mục này:
 docker compose up --build
 ```
 
-Stack gồm PostgreSQL/pgvector (`5433`), Redis (`6379`), API (`8080`) và frontend (`3000`). Trước khi deploy, thay toàn bộ secret mặc định và đặt `CORS_ORIGINS` thành domain thật.
+Stack gồm PostgreSQL/pgvector (`5433`), Redis (`6380` trên host, `6379` trong Docker), API (`8080`) và frontend (`3000`). Trước khi deploy, thay toàn bộ secret mặc định và đặt `CORS_ORIGINS` thành domain thật.
 
-## Migration
+## Lưu ảnh bằng Cloudinary
+
+Backend dùng Cloudinary SDK `upload_stream`, trả `secure_url` và `public_id`, tương tự ChillFlix. File đi qua bộ nhớ, không lưu vào ổ đĩa backend. Database lưu URL ảnh trong `users.avatar` hoặc `travel_places.imageUrl`.
+
+Điền vào `.env` backend (không đưa API secret vào frontend):
+
+```dotenv
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+CLOUDINARY_FOLDER=travel-ai
+```
+
+Có thể dùng `CLOUDINARY_NAME` như ChillFlix thay cho `CLOUDINARY_CLOUD_NAME`. Docker Compose đã truyền các biến này vào API container; khởi động lại backend sau khi đổi cấu hình.
+
+- `POST /api/v1/uploads/image`: Bearer token và multipart field `file`.
+- Chấp nhận JPEG, PNG, GIF, WebP tối đa 5 MB; kiểm tra chữ ký file và giới hạn kích thước ảnh đầu ra 1600 × 1200.
+- Kết quả: `{ EC: 0, EM: "Image uploaded", data: { url, publicId, width, height } }`.
+- Avatar: giao diện Hồ sơ upload ảnh rồi lưu `data.url` qua `PATCH /api/v1/user/me`.
+- Ảnh địa điểm: quản trị viên upload rồi gửi `imageUrl: data.url` trong API tạo/cập nhật địa điểm.
+- Thiếu cấu hình hoặc Cloudinary lỗi: HTTP 503 với thông báo hiển thị trên giao diện; không tự chuyển sang lưu local.
+
+## Migration commands
 
 ```bash
 npm run migration:generate -- src/database/migrations/TenMigration

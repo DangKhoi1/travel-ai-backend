@@ -12,7 +12,9 @@ const dataSource = new DataSource({
   password: process.env.DB_PASSWORD || '123456',
   database: process.env.DB_NAME || 'travel_ai',
   entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-  synchronize: true,
+  synchronize:
+    process.env.NODE_ENV !== 'production' &&
+    process.env.DB_SYNCHRONIZE === 'true',
 });
 
 async function main() {

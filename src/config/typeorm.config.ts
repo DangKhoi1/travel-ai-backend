@@ -14,7 +14,7 @@ export const ConfigTypeOrm = TypeOrmModule.forRootAsync({
     autoLoadEntities: true,
     synchronize:
       configService.get<string>('NODE_ENV') !== 'production' &&
-      configService.get<string>('DB_SYNCHRONIZE', 'true') === 'true',
+      configService.get<string>('DB_SYNCHRONIZE', 'false') === 'true',
     migrations: [join(__dirname, '../database/migrations/*{.ts,.js}')],
     migrationsRun: configService.get<string>('NODE_ENV') === 'production',
   }),
